@@ -5,7 +5,7 @@
 driverClassName=com.mysql.cj.jdbc.Driver
 url=jdbc:mysql://localhost:3306/score_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8
 username=sm
-password=123456
+password=
 
 initialSize=3
 maxTotal=20

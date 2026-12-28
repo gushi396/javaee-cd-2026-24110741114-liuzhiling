@@ -1,8 +1,14 @@
 # J.4A 班级学生成绩管理系统
 
-JavaEE 课程期末大作业（课题 J. 4A：班级学生成绩管理 —— 教师录入 / 学生查询 / 平均分 / 及格率）
+Java EE 课程设计（课题 J.4A：班级学生成绩管理 —— 教师录入 / 学生查询 / 平均分 / 及格率）
 
-- 学生：刘志翎　学号：24110741114　昆明学院 软件工程
+| 项目 | 内容 |
+| --- | --- |
+| 仓库名 | `javaee-cd-2026-24110741114-liuzhiling` |
+| 学生 | 刘志翎 |
+| 学号 | 24110741114 |
+| 专业 | 软件工程 |
+| AI 工具 | IDE 内置 AI 编程助手（通义灵码）、对话式 AI 助手；使用记录见 [AI_LOG.md](AI_LOG.md) |
 
 ## 一、功能
 
@@ -29,6 +35,8 @@ JavaEE 课程期末大作业（课题 J. 4A：班级学生成绩管理 —— �
 | --- | --- |
 | [需求文档](需求文档.md) | 角色、功能需求、业务规则、非功能需求和验收标准 |
 | [架构与数据库文档](架构与数据库文档.md) | 分层架构、请求链路、模块职责、表结构和安全设计 |
+| [接口清单](docs/接口清单.md) | Struts Action、请求参数、权限、结果与错误场景 |
+| [测试用例与报告](docs/测试用例与报告.md) | 手工测试用例、缺陷登记、回归记录和后续风险 |
 | [AI_LOG](AI_LOG.md) | AI 使用范围、人工审查流程、采用与未采用的建议 |
 
 ## 二、技术栈（严格按课程要求）
@@ -67,6 +75,9 @@ javaee-cd-2026-24110741114-liuzhiling
 ├── 需求文档.md
 ├── 架构与数据库文档.md
 ├── AI_LOG.md
+├── docs/
+│   ├── 接口清单.md
+│   └── 测试用例与报告.md
 ├── sql/
 │   ├── schema.sql          建库建表（score_db）
 │   ├── data.sql            演示数据（2 名教师、12 名学生、3 门课程）
@@ -84,7 +95,7 @@ javaee-cd-2026-24110741114-liuzhiling
 ├── src/main/resources/
 │   ├── struts.xml
 │   ├── messages.properties
-│   ├── dbcpconfig.properties(.example)
+│   ├── dbcpconfig.properties.example
 │   └── com/kmu/score/...   校验 XML、类型转换配置
 ├── src/main/webapp/
 │   ├── WEB-INF/web.xml
@@ -99,14 +110,13 @@ javaee-cd-2026-24110741114-liuzhiling
 
 ## 四、数据库配置
 
-`src/main/resources/dbcpconfig.properties` 中默认连接 `localhost:3306/score_db`，账号 `sm`，**密码留空**（不把密码提交到仓库）。
-运行时用环境变量覆盖（优先级高于文件）：
+`src/main/resources/dbcpconfig.properties` 是本机未纳入 Git 的本地配置，仓库中只保留 `dbcpconfig.properties.example` 模板。运行时优先读取环境变量 `SM_DB_URL`、`SM_DB_USER`、`SM_DB_PASSWORD`；未配置环境变量时，可按模板复制成本地 `dbcpconfig.properties` 填写本机数据库信息，该文件不会提交到仓库。
 
 | 环境变量 | 示例 |
 | --- | --- |
 | `SM_DB_URL` | `jdbc:mysql://localhost:3306/score_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8` |
-| `SM_DB_USER` | `sm` |
-| `SM_DB_PASSWORD` | `123456` |
+| `SM_DB_USER` | `sm` 或本机数据库用户名 |
+| `SM_DB_PASSWORD` | 本机数据库密码，不写入仓库 |
 
 本地不想设置环境变量时，可以参考 `dbcpconfig.properties.example` 在本地填上密码（不要提交）。
 

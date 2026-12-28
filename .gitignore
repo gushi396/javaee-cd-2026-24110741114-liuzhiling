@@ -4,3 +4,4 @@ target/
 out/
 *.log
 src/main/resources/dbcpconfig.local.properties
+src/main/resources/dbcpconfig.properties
