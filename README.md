@@ -23,6 +23,14 @@ JavaEE 课程期末大作业（课题 J. 4A：班级学生成绩管理 —— �
 - 及格率 = 成绩 ≥ 60 的人数 ÷ 已录入成绩人数
 - 未登录访问任何页面都会跳转到登录页；密码使用 BCrypt 加密存储
 
+## 必备交付文档
+
+| 文档 | 说明 |
+| --- | --- |
+| [需求文档](需求文档.md) | 角色、功能需求、业务规则、非功能需求和验收标准 |
+| [架构与数据库文档](架构与数据库文档.md) | 分层架构、请求链路、模块职责、表结构和安全设计 |
+| [AI_LOG](AI_LOG.md) | AI 使用范围、人工审查流程、采用与未采用的建议 |
+
 ## 二、技术栈（严格按课程要求）
 
 | 项 | 版本 |
@@ -52,8 +60,13 @@ JavaEE 课程期末大作业（课题 J. 4A：班级学生成绩管理 —— �
 ## 三、目录结构
 
 ```
-class-score-system
+javaee-cd-2026-24110741114-liuzhiling
 ├── pom.xml
+├── README.md
+├── DEPLOY.md
+├── 需求文档.md
+├── 架构与数据库文档.md
+├── AI_LOG.md
 ├── sql/
 │   ├── schema.sql          建库建表（score_db）
 │   ├── data.sql            演示数据（2 名教师、12 名学生、3 门课程）
@@ -79,6 +92,7 @@ class-score-system
 │   └── static/css/style.css
 ├── deploy/install-ubuntu.sh  Ubuntu 22.04 一键部署
 ├── screenshots/
+├── reports/                 JavaEE 实验一至八报告
 ├── README.md
 └── DEPLOY.md
 ```
