@@ -7,11 +7,11 @@
 
 ```bash
 # 1. 获取代码（任选一种）
-git clone https://github.com/<你的账号>/class-score-system.git
+git clone https://github.com/gushi396/javaee-cd-2026-24110741114-liuzhiling.git
 #   或者在 Windows 上下载 ZIP，用 scp 传到虚拟机后 unzip
 
 # 2. 在项目根目录执行
-cd class-score-system
+cd javaee-cd-2026-24110741114-liuzhiling
 sudo bash deploy/install-ubuntu.sh
 ```
 
