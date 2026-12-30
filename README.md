@@ -37,6 +37,7 @@ Java EE 课程设计（课题 J.4A：班级学生成绩管理 —— 教师录�
 | [架构与数据库文档](架构与数据库文档.md) | 分层架构、请求链路、模块职责、表结构和安全设计 |
 | [接口清单](docs/接口清单.md) | Struts Action、请求参数、权限、结果与错误场景 |
 | [测试用例与报告](docs/测试用例与报告.md) | 手工测试用例、缺陷登记、回归记录和后续风险 |
+| [评审整改记录](docs/评审整改记录.md) | 第 1、2 版评语逐条对应的修改位置与验证方式 |
 | [AI_LOG](AI_LOG.md) | AI 使用范围、人工审查流程、采用与未采用的建议 |
 
 ## 二、技术栈（严格按课程要求）
@@ -77,7 +78,8 @@ javaee-cd-2026-24110741114-liuzhiling
 ├── AI_LOG.md
 ├── docs/
 │   ├── 接口清单.md
-│   └── 测试用例与报告.md
+│   ├── 测试用例与报告.md
+│   └── 评审整改记录.md
 ├── sql/
 │   ├── schema.sql          建库建表（score_db）
 │   ├── data.sql            演示数据（2 名教师、12 名学生、3 门课程）
@@ -91,7 +93,8 @@ javaee-cd-2026-24110741114-liuzhiling
 │   ├── dao/                UserDao、CourseDao、ScoreDao、StudentDao、CourseStudentDao（JDBC）
 │   ├── entity/             LoginUser、Course、Student、ScoreRow、ScoreForm、CourseStat
 │   ├── interceptor/        LoginInterceptor
-│   └── util/               DBUtil（DBCP2）、AppListener
+│   ├── service/            ScoreStatService（成绩统计）、StudentScoreSummary
+│   └── util/               DBUtil（DBCP2 + 事务）、AppListener
 ├── src/main/resources/
 │   ├── struts.xml
 │   ├── messages.properties
@@ -177,3 +180,23 @@ javaee-cd-2026-24110741114-liuzhiling
 ## 八、部署到 Ubuntu 22.04 虚拟机
 
 见 [DEPLOY.md](DEPLOY.md)，一条命令：`sudo bash deploy/install-ubuntu.sh`。
+DEPLOY.md 同时给出数据备份与恢复命令（每日 `mysqldump` + 保留 7 天），对应需求文档 NF-B1~NF-B4。
+
+## 九、本轮评语整改对照
+
+第 1 版、第 2 版评语逐条对应处理位置，详见 [docs/评审整改记录.md](docs/评审整改记录.md)。摘要：
+
+| 评语要点 | 处理位置 | 处理方式 |
+| --- | --- | --- |
+| 需求文档 T-02 描述不完整 | 需求文档 §4.2 T-02 | 补全校验规则（名称 1~50 字、学分 0.5~10）与保存成功后重定向 `/teacher/courses.action` 并提示“保存成功”的跳转逻辑 |
+| 缺少非功能需求 | 需求文档 §6.1~§6.4 | 拆成性能与容量（响应 ≤2s、50 并发、批量 ≤1s）、安全、可用性/兼容性/可维护性、备份与恢复四张量化表，并补验收标准 11~14 |
+| ADR 表格未完成 | 架构与数据库文档 §2.2 | 扩为 ADR-01~ADR-11，每条给出选定方案、备选方案、四维对比说明与放弃原因（含 Struts2 vs Spring MVC、原生 JDBC vs ORM） |
+| `uk_student_course` 未说明 | 架构与数据库文档 §7.6.1、§7.7 | 新增唯一约束的三条业务意义（一条成绩 / 幂等保存 / 移出判断），并加全库约束汇总表逐条说明业务意义 |
+| 缺学生端成绩查询接口 | docs/接口清单.md §4.1 | 补 `/student/scores.action` 的权限、参数、处理流程、返回对象字段与口径说明（学生 id 取自 Session） |
+| `courseSave` 未说明学分校验 | docs/接口清单.md §3.1 | 补字段校验规则表：`credit` 0.5~10 含端点，非数值提示“学分必须是数字，例如 3 或 2.5”，超范围提示“学分必须在 0.5 ~ 10 之间” |
+| README 部署说明 / 测试账号缺失 | README §五、§六 | 部署步骤与演示账号表已在正文；本节补充与 DEPLOY.md 的对应关系 |
+| 提交信息不规范 | AI_LOG §7、本文件本节 | 从本轮起按 Conventional Commits 提交（`docs:` / `feat:` / `refactor:` / `fix:`） |
+| AI_LOG 未更新到最新 | AI_LOG §3 | 补 2026-12-28 成绩统计模块、2026-12-30 文档整改与代码重构记录 |
+| BCrypt 验证过程缺失 | AI_LOG §3.1 | 补密码加密的测试验证过程（同明文两次哈希不同、正确/错误密码校验、库内无明文） |
+| 统计逻辑未抽 Service | `service/ScoreStatService`、`StatsAction`、`MyScoreAction` | 统计取数与汇总计算移入 Service，Action 只取参选页；及格线常量化，便于复用与单测 |
+| 缺事务管理 | `util/DBUtil.inTransaction`、`StudentAction.add`、`EnrollAction.remove` | 新增手动事务工具，覆盖“录入学生 + 加入课程”“检查成绩 + 移出课程”两处关联写入 |

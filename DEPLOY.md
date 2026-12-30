@@ -61,7 +61,32 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/score-sys/teacher
 
 浏览器打开 `http://<虚拟机IP>:8080/score-sys/`，用 `wangjg / 123456`（教师）或 `2024110101 / 123456`（学生）登录。
 
-## 四、常用命令与排错
+## 五、数据备份与恢复（对应需求文档 NF-B1~NF-B4）
+
+每日自动备份（保留 7 天）：
+
+```bash
+# 1. 建立备份目录
+sudo mkdir -p /var/backups/score_db && sudo chown $USER /var/backups/score_db
+
+# 2. 用 crontab -e 添加一行：每天 02:00 导出，并删除 7 天前的备份
+0 2 * * * mysqldump --single-transaction -u sm -p123456 --default-character-set=utf8mb4 score_db > /var/backups/score_db/score_db_$(date +\%Y\%m\%d).sql && find /var/backups/score_db -name 'score_db_*.sql' -mtime +6 -delete
+```
+
+恢复：
+
+```bash
+sudo systemctl stop tomcat9                     # 先停应用，避免恢复过程中被写入
+sudo mysql score_db < /var/backups/score_db/score_db_20261230.sql
+sudo systemctl start tomcat9
+```
+
+约定：
+
+- 执行 `sql/migrate-v2.sql` 等结构变更前，先手工备份一次。
+- 需要干净的演示数据时，用 `sudo RESET_DB=1 bash deploy/install-ubuntu.sh` 重建（会清空现有成绩）。
+
+## 六、常用命令与排错
 
 | 操作 | 命令 |
 | --- | --- |
