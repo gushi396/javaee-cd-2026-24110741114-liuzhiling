@@ -12,9 +12,15 @@ public class CourseStudentDao {
 
     /** 加入课程，已经在课程中时不重复加入；返回新加入的人数（0 或 1） */
     public int add(int courseId, int studentId) throws SQLException {
-        try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     "INSERT IGNORE INTO course_student (course_id, student_id) VALUES (?, ?)")) {
+        try (Connection c = DBUtil.getConnection()) {
+            return add(c, courseId, studentId);
+        }
+    }
+
+    /** 在调用方给定的事务连接上加入课程 */
+    public int add(Connection c, int courseId, int studentId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT IGNORE INTO course_student (course_id, student_id) VALUES (?, ?)")) {
             ps.setInt(1, courseId);
             ps.setInt(2, studentId);
             return ps.executeUpdate();
@@ -46,9 +52,15 @@ public class CourseStudentDao {
 
     /** 移出课程（调用前需确认该学生在这门课还没有成绩） */
     public void remove(int courseId, int studentId) throws SQLException {
-        try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     "DELETE FROM course_student WHERE course_id = ? AND student_id = ?")) {
+        try (Connection c = DBUtil.getConnection()) {
+            remove(c, courseId, studentId);
+        }
+    }
+
+    /** 在调用方给定的事务连接上移出课程 */
+    public void remove(Connection c, int courseId, int studentId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "DELETE FROM course_student WHERE course_id = ? AND student_id = ?")) {
             ps.setInt(1, courseId);
             ps.setInt(2, studentId);
             ps.executeUpdate();

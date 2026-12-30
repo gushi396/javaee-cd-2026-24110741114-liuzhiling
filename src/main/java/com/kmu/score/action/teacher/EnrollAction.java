@@ -7,6 +7,7 @@ import com.kmu.score.dao.ScoreDao;
 import com.kmu.score.dao.StudentDao;
 import com.kmu.score.entity.Course;
 import com.kmu.score.entity.Student;
+import com.kmu.score.util.DBUtil;
 
 import java.util.List;
 
@@ -71,11 +72,16 @@ public class EnrollAction extends BaseAction {
             return SUCCESS;
         }
         Student s = new StudentDao().findById(studentId);
-        if (new ScoreDao().hasScore(studentId, courseId)) {
+        // “检查是否已有成绩 + 删除选课关系”放在同一事务内，避免检查通过后被并发写入成绩导致数据不一致
+        boolean removed = DBUtil.inTransaction(c -> {
+            if (new ScoreDao().hasScore(c, studentId, courseId)) return false;
+            csDao.remove(c, courseId, studentId);
+            return true;
+        });
+        if (!removed) {
             addActionError(getText("enroll.hasScore", new String[]{s.getName()}));
             return SUCCESS;
         }
-        csDao.remove(courseId, studentId);
         addActionMessage(getText("enroll.removed", new String[]{s.getName()}));
         return SUCCESS;
     }

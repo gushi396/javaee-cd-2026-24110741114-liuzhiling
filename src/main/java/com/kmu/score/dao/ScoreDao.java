@@ -92,8 +92,14 @@ public class ScoreDao {
 
     /** 学生在这门课是否已有成绩（有成绩时不允许移出课程） */
     public boolean hasScore(int studentId, int courseId) throws SQLException {
-        try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT 1 FROM score WHERE student_id = ? AND course_id = ?")) {
+        try (Connection c = DBUtil.getConnection()) {
+            return hasScore(c, studentId, courseId);
+        }
+    }
+
+    /** 在调用方给定的事务连接上检查是否已有成绩 */
+    public boolean hasScore(Connection c, int studentId, int courseId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM score WHERE student_id = ? AND course_id = ?")) {
             ps.setInt(1, studentId);
             ps.setInt(2, courseId);
             try (ResultSet rs = ps.executeQuery()) {

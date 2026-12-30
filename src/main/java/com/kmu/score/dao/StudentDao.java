@@ -36,9 +36,15 @@ public class StudentDao {
 
     /** 录入新学生，密码为 BCrypt 加密后的初始密码，返回新学生 id */
     public int insert(String studentNo, String name, String className) throws SQLException {
+        try (Connection c = DBUtil.getConnection()) {
+            return insert(c, studentNo, name, className);
+        }
+    }
+
+    /** 在调用方给定的事务连接上录入新学生（与加入课程同事务提交） */
+    public int insert(Connection c, String studentNo, String name, String className) throws SQLException {
         String sql = "INSERT INTO student (student_no, password_hash, name, class_name) VALUES (?, ?, ?, ?)";
-        try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, studentNo);
             ps.setString(2, BCrypt.hashpw(INIT_PASSWORD, BCrypt.gensalt()));
             ps.setString(3, name);

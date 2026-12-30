@@ -6,6 +6,7 @@ import com.kmu.score.dao.CourseStudentDao;
 import com.kmu.score.dao.StudentDao;
 import com.kmu.score.entity.Course;
 import com.kmu.score.entity.Student;
+import com.kmu.score.util.DBUtil;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -47,12 +48,21 @@ public class StudentAction extends BaseAction {
             addFieldError("studentNo", getText("student.no.exists"));
             return INPUT;
         }
-        int id = studentDao.insert(no, name.trim(), className.trim());
-        addActionMessage(getText("student.added", new String[]{name.trim(), no, StudentDao.INIT_PASSWORD}));
+        final String no2 = no;
+        final String name2 = name.trim();
+        final String className2 = className.trim();
         if (courseId != null) {
-            new CourseStudentDao().add(courseId, id);
+            // 录入学生 + 加入课程必须一起成功：放在同一个事务里，任一步失败都回滚，避免出现“学生建了但没进课程”
+            DBUtil.inTransaction(c -> {
+                int newId = studentDao.insert(c, no2, name2, className2);
+                new CourseStudentDao().add(c, courseId, newId);
+                return newId;
+            });
+            addActionMessage(getText("student.added", new String[]{name2, no2, StudentDao.INIT_PASSWORD}));
             return "enrolled";
         }
+        studentDao.insert(no2, name2, className2);
+        addActionMessage(getText("student.added", new String[]{name2, no2, StudentDao.INIT_PASSWORD}));
         return SUCCESS;
     }
 

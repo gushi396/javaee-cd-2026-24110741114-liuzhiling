@@ -51,6 +51,39 @@ public final class DBUtil {
         return ds().getConnection();
     }
 
+    /** 事务内要执行的一组数据库操作 */
+    @FunctionalInterface
+    public interface TxWork<T> {
+        T run(Connection c) throws SQLException;
+    }
+
+    /**
+     * 在同一连接上执行一组关联操作：全部成功才提交，任何一步抛异常就回滚。
+     * 用于“录入学生 + 加入课程”“检查已有成绩 + 移出课程”这类必须一起成功或一起失败的操作。
+     */
+    public static <T> T inTransaction(TxWork<T> work) throws SQLException {
+        try (Connection c = getConnection()) {
+            boolean autoCommit = c.getAutoCommit();
+            c.setAutoCommit(false);
+            try {
+                T result = work.run(c);
+                c.commit();
+                return result;
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    c.rollback();
+                } catch (SQLException ignored) {
+                }
+                throw e;
+            } finally {
+                try {
+                    c.setAutoCommit(autoCommit);
+                } catch (SQLException ignored) {
+                }
+            }
+        }
+    }
+
     public static synchronized void close() {
         if (dataSource != null) {
             try { dataSource.close(); } catch (SQLException ignored) { }
