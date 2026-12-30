@@ -78,6 +78,10 @@ SELECT username, LEFT(password_hash,7) FROM score_db.teacher;
 - AI 草稿没有处理“身份选错”的情况，人工补了 `LoginAction` 中按另一种身份重试一次的逻辑。
 - 人工补充了一个此前踩过的坑：`UserDao` 曾经被临时改成明文比较用于排查登录问题，修复后必须确认提交里是 `BCrypt.checkpw`，否则登录虽然能过但密码等于没加密。
 
+**第 5 步：加密耗时在合理范围**
+
+2026-12-30 用 JDK 11 + jBCrypt 0.4 实测 `BCrypt.hashpw("123456", BCrypt.gensalt())` 与 `BCrypt.checkpw` 各 4 次：第 1 次 hashpw 为 453.7ms（类加载与 JIT 未预热），之后 hashpw 为 50.5ms、48.7ms，checkpw 为 48.6ms、48.4ms、49.8ms。预热后稳定在 48~51ms，满足单次加密 <100ms；首次的 454ms 属于冷启动开销。数据同步记录在 `docs/测试用例与报告.md` §4.3。
+
 ## 4. AI 建议但未采用的内容
 
 | AI 建议 | 未采用原因 | 当前处理方式 |
