@@ -39,6 +39,9 @@ Java EE 课程设计（课题 J.4A：班级学生成绩管理 —— 教师录�
 | [测试用例与报告](docs/测试用例与报告.md) | 手工测试用例、缺陷登记、回归记录和后续风险 |
 | [评审整改记录](docs/评审整改记录.md) | 第 1、2 版评语逐条对应的修改位置与验证方式 |
 | [AI_LOG](AI_LOG.md) | AI 使用范围、人工审查流程、采用与未采用的建议 |
+| [部署验证记录](docs/部署验证记录.md) | 本机 Windows + Tomcat 9 + MySQL 8 的部署步骤与实测结果 |
+| [工程总结报告](docs/工程总结报告.md) | 规模、架构决策、难点、质量保障、评审闭环与不足 |
+| [答辩材料](docs/答辩/) | 答辩 PPT、演示脚本、AI 使用说明 |
 
 ## 二、技术栈（严格按课程要求）
 
@@ -79,7 +82,13 @@ javaee-cd-2026-24110741114-liuzhiling
 ├── docs/
 │   ├── 接口清单.md
 │   ├── 测试用例与报告.md
-│   └── 评审整改记录.md
+│   ├── 评审整改记录.md
+│   ├── 部署验证记录.md
+│   ├── 工程总结报告.md
+│   └── 答辩/
+│       ├── 答辩PPT.pptx
+│       ├── 演示脚本.md
+│       └── AI使用说明.md
 ├── sql/
 │   ├── schema.sql          建库建表（score_db）
 │   ├── data.sql            演示数据（2 名教师、12 名学生、3 门课程）
@@ -100,6 +109,10 @@ javaee-cd-2026-24110741114-liuzhiling
 │   ├── messages.properties
 │   ├── dbcpconfig.properties.example
 │   └── com/kmu/score/...   校验 XML、类型转换配置
+├── src/test/java/com/kmu/score/
+│   ├── service/ScoreStatServiceTest.java     统计口径 8 例
+│   ├── converter/ScoreConverterTest.java     成绩转换 8 例
+│   └── util/PasswordHashTest.java            BCrypt 5 例
 ├── src/main/webapp/
 │   ├── WEB-INF/web.xml
 │   ├── WEB-INF/jsp/        login、teacher/*、student/*、error/*、common/*
@@ -200,3 +213,40 @@ DEPLOY.md 同时给出数据备份与恢复命令（每日 `mysqldump` + 保留 
 | BCrypt 验证过程缺失 | AI_LOG §3.1 | 补密码加密的测试验证过程（同明文两次哈希不同、正确/错误密码校验、库内无明文） |
 | 统计逻辑未抽 Service | `service/ScoreStatService`、`StatsAction`、`MyScoreAction` | 统计取数与汇总计算移入 Service，Action 只取参选页；及格线常量化，便于复用与单测 |
 | 缺事务管理 | `util/DBUtil.inTransaction`、`StudentAction.add`、`EnrollAction.remove` | 新增手动事务工具，覆盖“录入学生 + 加入课程”“检查成绩 + 移出课程”两处关联写入 |
+
+## 十、自动化测试
+
+```bash
+mvn test
+```
+
+| 测试类 | 用例数 | 覆盖内容 |
+| --- | --- | --- |
+| `service/ScoreStatServiceTest` | 8 | 平均分、最高/最低、及格人数与及格率口径；未录入成绩不计入分母；小数成绩不四舍五入 |
+| `converter/ScoreConverterTest` | 8 | 整数、一位小数、全角数字、空格、空串、非数字、多位小数、越界值 |
+| `util/PasswordHashTest` | 5 | BCrypt 同明文两次哈希不同、正确密码通过、错误密码拒绝、哈希前缀与长度、库内无明文 |
+
+当前结果：`Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`。手工用例与缺陷记录见 [docs/测试用例与报告.md](docs/测试用例与报告.md)。
+
+## 十一、答辩交付材料
+
+| 材料 | 位置 | 用途 |
+| --- | --- | --- |
+| 答辩 PPT | `docs/答辩/答辩PPT.pptx` | 陈述与设计说明（10 分钟答辩的前 3 分钟） |
+| 演示脚本 | [docs/答辩/演示脚本.md](docs/答辩/演示脚本.md) | 系统演示（2 分 20 秒）与评委指定操作预案 |
+| AI 使用说明 | [docs/答辩/AI使用说明.md](docs/答辩/AI使用说明.md) | AI 使用边界、分级原则、人工改造与验证证据 |
+| 工程总结报告 | [docs/工程总结报告.md](docs/工程总结报告.md) | 项目复盘与量化指标 |
+
+## 十二、分支模型与里程碑标签
+
+分支模型：`main`（答辩版本）← `dev`（集成）← `feature/*`（单功能），每个功能走一次 PR 合入。
+
+| 里程碑标签 | 含义 | 对应节点 |
+| --- | --- | --- |
+| `v0.1` | 需求冻结 | 需求文档、验收标准完成 |
+| `v0.2` | 架构评审 | 架构与数据库文档、接口清单完成 |
+| `v0.3` | 核心实现 | 五条主线跑通，统计抽 Service、事务补齐 |
+| `v0.5` | 文档整改 | 按两版评语整改并推送 |
+| `v1.0` | 答辩版本 | 自动化测试、部署验证、答辩材料齐全 |
+
+已合并的功能分支与 PR 记录见仓库 Pull Requests 页面。
