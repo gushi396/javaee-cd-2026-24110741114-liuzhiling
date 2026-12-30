@@ -222,9 +222,9 @@ mvn test
 
 | 测试类 | 用例数 | 覆盖内容 |
 | --- | --- | --- |
-| `service/ScoreStatServiceTest` | 8 | 平均分、最高/最低、及格人数与及格率口径；未录入成绩不计入分母；小数成绩不四舍五入 |
-| `converter/ScoreConverterTest` | 8 | 整数、一位小数、全角数字、空格、空串、非数字、多位小数、越界值 |
-| `util/PasswordHashTest` | 5 | BCrypt 同明文两次哈希不同、正确密码通过、错误密码拒绝、哈希前缀与长度、库内无明文 |
+| `service/ScoreStatServiceTest` | 8 | 无成绩返回空汇总、只统计已出成绩课程、及格线 60 含端点、小数平均不四舍五入、空行列表、及格判断边界、全部未录入识别、及格率分母 |
+| `converter/ScoreConverterTest` | 8 | 整数、一位小数、全角数字、空串、字母报错、两位小数报错、负数转换、输出去掉末尾 0 |
+| `util/PasswordHashTest` | 5 | 同明文两次哈希不同、哈希前缀与代价参数、正确密码通过、错误密码拒绝、默认代价 10 |
 
 当前结果：`Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`。手工用例与缺陷记录见 [docs/测试用例与报告.md](docs/测试用例与报告.md)。
 
